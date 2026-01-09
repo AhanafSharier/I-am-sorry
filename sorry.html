@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I'm So Sorry... 💔</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Pacifico&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 2s ease;
+        }
+
+        /* Dark/Sad State */
+        body.sad-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        /* Happy State */
+        body.happy-mode {
+            background: linear-gradient(-45deg, #ff9a9e, #fecfef, #ffecd2, #fcb69f, #a8edea, #fed6e3);
+            background-size: 400% 400%;
+            animation: happyGradient 10s ease infinite;
+        }
+
+        @keyframes happyGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Rain Effect (Sad Mode) */
+        .rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 1;
+            transition: opacity 2s ease;
+        }
+
+        .rain.hidden {
+            opacity: 0;
+        }
+
+        .raindrop {
+            position: absolute;
+            width: 2px;
+            height: 50px;
+            background: linear-gradient(to bottom, transparent, rgba(100, 149, 237, 0.4));
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh);
+                opacity: 0.3;
+            }
+        }
+
+        /* Thunder Effect */
+        .thunder {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes flash {
+            0%, 100% { background: rgba(255, 255, 255, 0); }
+            50% { background: rgba(255, 255, 255, 0.3); }
+        }
+
+        /* Sunshine Effect (Happy Mode) */
+        .sunshine {
+            position: fixed;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 220, 100, 0.8) 0%, rgba(255, 200, 50, 0) 70%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 2s ease, transform 2s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .sunshine.show {
+            opacity: 1;
+            transform: translate(-50px, 50px);
+            animation: sunRotate 20s linear infinite;
+        }
+
+        @keyframes sunRotate {
+            0% { transform: translate(-50px, 50px) rotate(0deg); }
+            100% { transform: translate(-50px, 50px) rotate(360deg); }
+        }
+
+        /* Confetti Effect */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f00;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 3s linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Container States */
+        .container {
+            background: rgba(30, 30, 50, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 60px 50px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+            animation: slideUp 1s ease-out;
+            position: relative;
+            z-index: 10;
+            border: 2px solid rgba(100, 100, 150, 0.3);
+            transition: all 2s ease;
+        }
+
+        .container.happy {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid rgba(255, 200, 200, 0.5);
+            box-shadow: 0 30px 80px rgba(255, 150, 150, 0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .emoji-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-size: 100px;
+            transition: all 1s ease;
+        }
+
+        .sad-emoji {
+            filter: grayscale(50%) drop-shadow(0 0 20px rgba(100, 100, 200, 0.5));
+            animation: cry 2s infinite;
+        }
+
+        @keyframes cry {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+
+        .happy-emoji {
+            filter: drop-shadow(0 0 30px rgba(255, 200, 100, 0.8));
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            transition: all 1s ease;
+        }
+
+        h1.sad {
+            color: #6b7fa8;
+        }
+
+        h1.happy {
+            color: #ff6b9d;
+        }
+
+        .subtitle {
+            font-family: 'Noto Sans Bengali', sans-serif;
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            transition: all 1s ease;
+        }
+
+        .subtitle.sad {
+            color: #8b95b0;
+        }
+
+        .subtitle.happy {
+            color: #ff8fab;
+        }
+
+        /* Language Toggle */
+        .language-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .lang-btn {
+            color: white;
+            border: 2px solid;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: transparent;
+        }
+
+        .lang-btn.sad-mode {
+            border-color: #4a5f7f;
+            color: #8b95b0;
+        }
+
+        .lang-btn.sad-mode:hover {
+            background: rgba(74, 95, 127, 0.3);
+        }
+
+        .lang-btn.sad-mode.active {
+            background: rgba(74, 95, 127, 0.5);
+            border-color: #6b7fa8;
+        }
+
+        .lang-btn.happy-mode {
+            border-color: #ff8fab;
+            color: #ff6b9d;
+        }
+
+        .lang-btn.happy-mode:hover {
+            background: rgba(255, 107, 157, 0.2);
+        }
+
+        .lang-btn.happy-mode.active {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Name Input */
+        .name-input-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .name-input-section label {
+            display: block;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+            transition: all 1s ease;
+        }
+
+        .name-input-section label.sad {
+            color: #8b95b0;
+        }
+
+        .name-input-section label.happy {
+            color: #ff6b9d;
+        }
+
+        .name-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: 2px solid;
+            border-radius: 50px;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .name-input.sad-mode {
+            background: rgba(40, 50, 80, 0.5);
+            border-color: #4a5f7f;
+            color: #b0b8c8;
+        }
+
+        .name-input.happy-mode {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: #ff8fab;
+            color: #333;
+        }
+
+        .name-input:focus {
+            outline: none;
+            transform: scale(1.02);
+        }
+
+        .name-input.sad-mode:focus {
+            border-color: #6b7fa8;
+            box-shadow: 0 0 20px rgba(107, 127, 168, 0.3);
+        }
+
+        .name-input.happy-mode:focus {
+            border-color: #ff6b9d;
+            box-shadow: 0 0 20px rgba(255, 107, 157, 0.3);
+        }
+
+        /* Message Box */
+        .message-box {
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 2s ease;
+        }
+
+        .message-box.sad {
+            background: linear-gradient(135deg, rgba(30, 40, 70, 0.8) 0%, rgba(40, 50, 80, 0.8) 100%);
+        }
+
+        .message-box.happy {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .message-content p {
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-weight: 400;
+            transition: all 1s ease;
+        }
+
+        .message-content p.sad {
+            color: #b0b8c8;
+        }
+
+        .message-content p.happy {
+            color: #333;
+        }
+
+        .bengali-text {
+            font-family: 'Noto Sans Bengali', sans-serif;
+        }
+
+        .personalized-name {
+            font-weight: 700;
+            font-size: 1.2em;
+            transition: all 1s ease;
+        }
+
+        .personalized-name.sad {
+            color: #8b9fcf;
+        }
+
+        .personalized-name.happy {
+            color: #ff6b9d;
+            text-shadow: 1px 1px 2px rgba(255, 107, 157, 0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Button */
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .btn {
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn.sad-mode {
+            background: linear-gradient(135deg, #4a5f7f 0%, #3a4f6f 100%);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn.sad-mode:hover {
+            background: linear-gradient(135deg, #5a6f8f 0%, #4a5f7f 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn.happy-mode {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn.happy-mode:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 107, 157, 0.6);
+        }
+
+        /* Forgiveness Container */
+        .forgiveness-container {
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            animation: slideUp 1s ease-out;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .forgiveness-container h2 {
+            color: #27ae60;
+            font-size: 2em;
+            margin-bottom: 15px;
+            font-family: 'Pacifico', cursive;
+        }
+
+        .forgiveness-container p {
+            color: #333;
+            font-size: 1.2em;
+            line-height: 1.6;
+        }
+
+        /* Signature */
+        .signature {
+            text-align: center;
+            margin-top: 40px;
+            font-style: italic;
+            font-size: 1.1em;
+            transition: all 1s ease;
+        }
+
+        .signature.sad {
+            color: #8b95b0;
+        }
+
+        .signature.happy {
+            color: #666;
+        }
+
+        .signature strong {
+            font-size: 1.2em;
+            transition: all 1s ease;
+        }
+
+        .signature strong.sad {
+            color: #6b7fa8;
+        }
+
+        .signature strong.happy {
+            color: #ff6b9d;
+        }
+
+        /* Made By Footer */
+        .made-by {
+            text-align: center;
+            margin-top: 40px;
+            padding: 25px 20px;
+            background: linear-gradient(135deg, rgba(107, 127, 168, 0.1) 0%, rgba(74, 95, 127, 0.1) 100%);
+            border-radius: 15px;
+            font-size: 1em;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 1s ease;
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .made-by strong {
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.1em;
+            letter-spacing: 0.3px;
+        }
+
+        body.happy-mode .made-by {
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.2) 0%, rgba(254, 207, 239, 0.2) 100%);
+            color: rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 107, 157, 0.2);
+        }
+
+        body.happy-mode .made-by strong {
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Rainbow Hearts */
+        .rainbow-heart {
+            position: fixed;
+            font-size: 50px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: rainbowFloat 4s ease-out forwards;
+        }
+
+        @keyframes rainbowFloat {
+            0% {
+                transform: translateY(0) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1.5) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Butterflies */
+        .butterfly {
+            position: fixed;
+            font-size: 40px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: butterflyFly 8s ease-in-out infinite;
+        }
+
+        @keyframes butterflyFly {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(100px, -100px) rotate(45deg);
+            }
+            50% {
+                transform: translate(200px, 0) rotate(90deg);
+            }
+            75% {
+                transform: translate(100px, 100px) rotate(135deg);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 40px 30px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .subtitle {
+                font-size: 1.1em;
+            }
+
+            .emoji-container {
+                font-size: 80px;
+            }
+
+            .message-content p {
+                font-size: 1em;
+            }
+
+            .btn {
+                padding: 15px 35px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body class="sad-mode">
+    <!-- Rain Effect -->
+    <div class="rain" id="rain"></div>
+    
+    <!-- Thunder Effect -->
+    <div class="thunder" id="thunder"></div>
+
+    <!-- Sunshine Effect -->
+    <div class="sunshine" id="sunshine"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="emoji-container">
+                <span class="sad-emoji" id="mainEmoji">😢</span>
+            </div>
+            <h1 class="sad" id="mainTitle">I'm So Sorry...</h1>
+            <div class="subtitle sad" id="subtitle">আমি সত্যিই দুঃখিত 💔</div>
+        </div>
+
+
+
+        <!-- Language Toggle -->
+        <div class="language-toggle">
+            <button class="lang-btn sad-mode active" onclick="showLanguage('english')" id="engBtn">
+                English 🇬🇧
+            </button>
+            <button class="lang-btn sad-mode" onclick="showLanguage('bangla')" id="bnBtn">
+                বাংলা 🇧🇩
+            </button>
+        </div>
+
+        <!-- English Message -->
+        <div class="message-box sad" id="englishMessage">
+            <div class="message-content">
+                <p class="sad">Hey <span class="personalized-name sad" id="nameEn">beloved</span>,</p>
+                
+                <p class="sad">I know I messed up big time, and I feel terrible about it. 😞 The past few days, I went AFK without telling you, and I can only imagine how worried you must have been. That was so wrong of me, and I'm really, truly sorry. 💔</p>
+                
+                <p class="sad">You mean absolutely everything to me, and knowing that I caused you stress and anxiety breaks my heart. You didn't deserve to be left wondering where I was or if I was okay. I should have communicated with you - you always deserve that respect and consideration. 🥺</p>
+                
+                <p class="sad">I promise this won't happen again. From now on, I'll always let you know what's going on. Your peace of mind matters more to me than anything else in this world. 🌟</p>
+                
+                <p class="sad">I love you more than words can ever express, and I hope you can find it in your heart to forgive me. I'm here now, and I'm not going anywhere without letting you know first. ❤️</p>
+                
+                <p class="sad"><strong>Please forgive me, baby. I'll do better, I promise. 🥹💕</strong></p>
+            </div>
+        </div>
+
+        <!-- Bangla Message -->
+        <div class="message-box sad hidden" id="banglaMessage">
+            <div class="message-content bengali-text">
+                <p class="sad">হেই <span class="personalized-name sad" id="nameBn">প্রিয়তমা</span>,</p>
+                
+                <p class="sad">আমি জানি আমি অনেক বড় ভুল করেছি, আর এটা ভেবে আমার খুব খারাপ লাগছে। 😞 গত কয়েকদিন আমি তোমাকে না বলে AFK হয়ে গিয়েছিলাম, আর তুমি নিশ্চয়ই অনেক চিন্তিত হয়েছো। এটা সত্যিই অনেক খারাপ ছিল, আর আমি সত্যি সত্যি দুঃখিত। 💔</p>
+                
+                <p class="sad">তুমি আমার কাছে সবকিছু, আর জেনেছি যে আমার কারণে তুমি টেনশন আর দুশ্চিন্তায় ভুগেছো - এটা ভেবে আমার হৃদয় ভেঙে যাচ্ছে। তুমি ভাবতে থাকো যে আমি কোথায় আছি বা আমি ঠিক আছি কিনা - এটা তোমার প্রাপ্য ছিল না। আমার উচিত ছিল তোমার সাথে যোগাযোগ রাখা - তুমি সবসময় এই সম্মান আর যত্ন পাওয়ার যোগ্য। 🥺</p>
+                
+                <p class="sad">আমি প্রমিজ করছি এটা আর কখনো হবে না। এখন থেকে, আমি সবসময় তোমাকে জানাবো কী হচ্ছে। তোমার মানসিক শান্তি আমার কাছে এই পৃথিবীর সবকিছুর চেয়ে বেশি গুরুত্বপূর্ণ। 🌟</p>
+                
+                <p class="sad">আমি তোমাকে ভালোবাসি যা শব্দে প্রকাশ করা যায় না, আর আশা করি তুমি তোমার হৃদয় দিয়ে আমাকে ক্ষমা করতে পারবে। আমি এখন এখানে আছি, আর তোমাকে না জানিয়ে আমি আর কোথাও যাবো না। ❤️</p>
+                
+                <p class="sad"><strong>প্লিজ আমাকে ক্ষমা করে দাও, বেবি। আমি আরও ভালো করবো, প্রমিজ। 🥹💕</strong></p>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="button-container">
+            <button class="btn sad-mode" onclick="askForgiveness()" id="forgivenessBtn">
+                💔 Will You Forgive Me? 🥺
+            </button>
+        </div>
+
+        <!-- Forgiveness Message (Hidden Initially) -->
+        <div class="forgiveness-container hidden" id="forgivenessMsg">
+            <h2 id="thankYouText">Thank You So Much! 🥰</h2>
+            <p id="forgivenessText">You're the best thing that ever happened to me! I promise to never let you down again. I love you to the moon and back! 💖✨</p>
+        </div>
+
+        <div class="signature sad">
+            Forever yours,<br>
+            <strong class="sad">With all my heart 💙</strong><br>
+            <span class="bengali-text">চিরকাল তোমার 💕</span>
+        </div>
+
+        <div class="made-by">
+            💻 Made by <strong>Ahanaf Sharier Alif</strong> 💕
+        </div>
+    </div>
+
+    <script>
+        let currentLanguage = 'english';
+        let isHappy = false;
+
+        // Create Rain Effect
+        function createRain() {
+            const rainContainer = document.getElementById('rain');
+            for (let i = 0; i < 100; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'raindrop';
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.animationDuration = (Math.random() * 1 + 0.5) + 's';
+                drop.style.animationDelay = Math.random() * 2 + 's';
+                rainContainer.appendChild(drop);
+            }
+        }
+
+        createRain();
+
+        // Thunder Effect
+        function triggerThunder() {
+            const thunder = document.getElementById('thunder');
+            thunder.style.animation = 'flash 0.3s ease-in-out';
+            setTimeout(() => {
+                thunder.style.animation = '';
+            }, 300);
+        }
+
+        // Random thunder
+        setInterval(() => {
+            if (!isHappy && Math.random() < 0.3) {
+                triggerThunder();
+            }
+        }, 3000);
+
+        // Language Toggle
+        function showLanguage(lang) {
+            currentLanguage = lang;
+            const englishMsg = document.getElementById('englishMessage');
+            const banglaMsg = document.getElementById('banglaMessage');
+            const engBtn = document.getElementById('engBtn');
+            const bnBtn = document.getElementById('bnBtn');
+            const forgivenessBtn = document.getElementById('forgivenessBtn');
+
+            if (lang === 'english') {
+                englishMsg.classList.remove('hidden');
+                banglaMsg.classList.add('hidden');
+                engBtn.classList.add('active');
+                bnBtn.classList.remove('active');
+                
+                if (isHappy) {
+                    forgivenessBtn.innerHTML = '💝 You Forgave Me! 😊';
+                } else {
+                    forgivenessBtn.innerHTML = '💔 Will You Forgive Me? 🥺';
+                }
+            } else {
+                englishMsg.classList.add('hidden');
+                banglaMsg.classList.remove('hidden');
+                engBtn.classList.remove('active');
+                bnBtn.classList.add('active');
+                
+                if (isHappy) {
+                    forgivenessBtn.innerHTML = '💝 তুমি আমাকে ক্ষমা করেছো! 😊';
+                } else {
+                    forgivenessBtn.innerHTML = '💔 তুমি কি আমাকে ক্ষমা করবে? 🥺';
+                }
+            }
+        }
+
+        // Transform to Happy Mode
+        function transformToHappy() {
+            isHappy = true;
+            
+            // Change body and container
+            document.body.classList.remove('sad-mode');
+            document.body.classList.add('happy-mode');
+            document.querySelector('.container').classList.add('happy');
+            
+            // Hide rain, show sunshine
+            document.getElementById('rain').classList.add('hidden');
+            document.getElementById('sunshine').classList.add('show');
+            
+            // Change emoji
+            const emoji = document.getElementById('mainEmoji');
+            emoji.classList.remove('sad-emoji');
+            emoji.classList.add('happy-emoji');
+            emoji.textContent = '😊';
+            
+            // Change title and subtitle
+            const title = document.getElementById('mainTitle');
+            const subtitle = document.getElementById('subtitle');
+            title.classList.remove('sad');
+            title.classList.add('happy');
+            title.textContent = 'You Forgave Me!';
+            subtitle.classList.remove('sad');
+            subtitle.classList.add('happy');
+            subtitle.textContent = 'তুমি আমাকে ক্ষমা করেছো! 💖';
+            
+            // Change all text elements
+            document.querySelectorAll('.sad').forEach(el => {
+                el.classList.remove('sad');
+                el.classList.add('happy');
+            });
+            
+            // Change buttons
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('sad-mode');
+                btn.classList.add('happy-mode');
+            });
+            
+            document.getElementById('forgivenessBtn').classList.remove('sad-mode');
+            document.getElementById('forgivenessBtn').classList.add('happy-mode');
+            
+            // Change message boxes
+            document.querySelectorAll('.message-box').forEach(box => {
+                box.classList.remove('sad');
+                box.classList.add('happy');
+            });
+            
+            // Update signature
+            document.querySelectorAll('.signature, .signature strong').forEach(el => {
+                el.classList.remove('sad');
+                el.classList.add('happy');
+            });
+            
+            // Update button text
+            if (currentLanguage === 'english') {
+                document.getElementById('forgivenessBtn').innerHTML = '💝 You Forgave Me! 😊';
+            } else {
+                document.getElementById('forgivenessBtn').innerHTML = '💝 তুমি আমাকে ক্ষমা করেছো! 😊';
+            }
+        }
+
+        // Forgiveness Function
+        function askForgiveness() {
+            if (isHappy) return; // Prevent multiple clicks
+            
+            transformToHappy();
+            
+            const forgivenessMsg = document.getElementById('forgivenessMsg');
+            forgivenessMsg.classList.remove('hidden');
+            
+            // Update forgiveness message based on language
+            if (currentLanguage === 'bangla') {
+                document.getElementById('thankYouText').textContent = 'অনেক অনেক ধন্যবাদ! 🥰';
+                document.getElementById('forgivenessText').textContent = "তুমি আমার জীবনের সেরা জিনিস! আমি প্রমিজ করছি তোমাকে আর কখনো হতাশ করবো না। I love you to the moon and back! 💖✨";
+            }
+
+            // Scroll to forgiveness message
+            setTimeout(() => {
+                forgivenessMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 500);
+
+            // Create confetti
+            createConfetti();
+            
+            // Create rainbow hearts
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    createRainbowHeart();
+                }, i * 100);
+            }
+            
+            // Create butterflies
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    createButterfly();
+                }, i * 500);
+            }
+            
+            // Create floating hearts continuously
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    createFloatingHeart();
+                }, i * 200);
+            }
+        }
+
+        // Confetti Effect
+        function createConfetti() {
+            const colors = ['#ff6b9d', '#c44569', '#f8b500', '#6c5ce7', '#a29bfe', '#fd79a8', '#fdcb6e'];
+            
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 3000);
+                }, i * 20);
+            }
+        }
+
+        // Rainbow Hearts Effect
+        function createRainbowHeart() {
+            const hearts = ['❤️', '🧡', '💛', '💚', '💙', '💜', '💖', '💕', '💗', '💓'];
+            const heart = document.createElement('div');
+            heart.className = 'rainbow-heart';
+            heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.bottom = '-50px';
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 4000);
+        }
+
+        // Floating Hearts Effect
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.textContent = '💖';
+            heart.style.position = 'fixed';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.bottom = '-50px';
+            heart.style.fontSize = Math.random() * 40 + 30 + 'px';
+            heart.style.pointerEvents = 'none';
+            heart.style.zIndex = '9999';
+            heart.style.transition = 'all 4s ease-out';
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.style.bottom = '110vh';
+                heart.style.transform = `translateX(${Math.random() * 200 - 100}px) rotate(${Math.random() * 360}deg)`;
+                heart.style.opacity = '0';
+            }, 10);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 4000);
+        }
+
+        // Butterfly Effect
+        function createButterfly() {
+            const butterfly = document.createElement('div');
+            butterfly.className = 'butterfly';
+            butterfly.textContent = '🦋';
+            butterfly.style.left = Math.random() * 80 + '%';
+            butterfly.style.top = Math.random() * 80 + '%';
+            document.body.appendChild(butterfly);
+
+            setTimeout(() => {
+                butterfly.remove();
+            }, 8000);
+        }
+    </script>
+</body>
+</html>
